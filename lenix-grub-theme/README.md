@@ -17,27 +17,39 @@
 - `+ boot_menu`：真实启动菜单，条目来自 `grub.cfg`；
 - `select_*.png`：9-slice 圆角选中框，随上下键移动。最多显示 4 行，超过 4 项时自动滚动（未绘制滚动条）。
 
-### 分辨率
+## 分辨率适配
 
-主题按 **2560×1600** 像素坐标设计（这台机器 UEFI GOP 不支持 1920×1080，
-`GRUB_GFXMODE=1920x1080,auto` 实际会落到原生 2560×1600，内核 framebuffer
-也是 2560×1600）。GRUB 的字体大小、`item_height` 等不支持百分比，所以布局按该分辨率
-定尺寸；如果以后换了分辨率，需要按比例重新生成字体和图片尺寸。
+GRUB 主题**不能在运行时缩放字体**：字体名对应的 pf2 是固定像素大小，
+`item_height`、`item_spacing`、选中框边距等也都是固定像素，所以同一份
+`theme.txt` 只对一种分辨率好看（之前按 1920×1080 做，在 2560×1600 上就会挤成一团，
+反过来也一样）。
 
-字体（`grub-mkfont` 生成的 pf2，内部完整名与 `theme.txt` 中一致）：
+因此这里提供 `build.py`，以 2560×1600 为母版，按目标分辨率等比重新生成字体、
+卡片、选中框、分割线和企鹅，并写好 `theme.txt`：
 
-- `DejaVuSans-Bold-67.pf2` → `DejaVu Sans Bold 67`（标题）
-- `DejaVuSans-Bold-32.pf2` → `DejaVu Sans Bold 32`（副标题）
-- `DejaVuSans-30.pf2` → `DejaVu Sans Regular 30`（菜单项）
-- `DejaVuSans-16.pf2` → `DejaVu Sans Regular 16`（倒计时进度条）
-- `DejaVuSans-12.pf2`、`DejaVuSansMono-14.pf2`（备用 / 终端）
+```sh
+cd /home/puppy/Projects/github/redstar/lenix-grub-theme
+python3 build.py --resolution auto     # 读取 /sys/class/graphics/fb0/virtual_size
+# 或手动指定：python3 build.py --resolution 1920x1080
+```
 
-> `grub-mkconfig` 会自动 `loadfont` 主题目录下的所有 `*.pf2`，无需在 `theme.txt` 中额外声明。
-> GRUB 的组件按 `theme.txt` **声明顺序的逆序**绘制，所以 `panel.png` 写在最后作为底层背景。
+- `--auto` 读取当前内核 framebuffer 尺寸（即上次 GRUB 实际使用的模式，
+  本机是 2560×1600；`GRUB_GFXMODE=1920x1080,auto` 因固件不支持 1920×1080
+  会回落到原生的 2560×1600）。
+- 如果显示的分辨率和预期不符，可在 GRUB 菜单按 `c` 输入 `videoinfo`，带 `*` 的
+  当前模式就是实际分辨率，再用 `--resolution WxH` 生成。
+- 仓库里的 `lenix/` 是已生成好的 2560×1600 版本。
+- `src/` 存放母版素材：清理过的 `background.png` 和原始高分辨率 `mascot.png`。
+- 依赖：`python3` + `Pillow` + `grub-mkfont`（以及 DejaVu 字体）。
+
+`grub-mkconfig` 会自动 `loadfont` 主题目录下的所有 `*.pf2`，无需在 `theme.txt`
+中额外声明。GRUB 的组件按 `theme.txt` **声明顺序的逆序**绘制，所以 `panel.png`
+写在最后作为底层背景。
 
 ## 安装
 
 ```sh
+python3 build.py --resolution auto   # 按实际分辨率重新生成 lenix/
 sudo rm -rf /boot/grub/themes/lenix
 sudo cp -r /home/puppy/Projects/github/redstar/lenix-grub-theme/lenix /boot/grub/themes/
 # /etc/default/grub 中设置：
