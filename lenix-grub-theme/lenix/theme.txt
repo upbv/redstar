@@ -1,5 +1,11 @@
+# Lenix GRUB theme
+# Note: GRUB paints components in reverse declaration order, so the card
+# background (panel.png) is declared after the elements it sits behind.
+
+title-text: ""
 desktop-image: "background.png"
 desktop-color: "#4a1512"
+desktop-image-scale-method: "stretch"
 terminal-font: "DejaVu Sans Mono Regular 14"
 terminal-left: "15%"
 terminal-top: "20%"
@@ -7,17 +13,75 @@ terminal-width: "70%"
 terminal-height: "60%"
 terminal-border: "0"
 
+# Card title
++ label {
+  left = 8%
+  top = 25%+8
+  width = 36%
+  height = 80
+  align = "center"
+  font = "DejaVu Sans Bold 50"
+  color = "#161616"
+  text = "Lenix ★"
+}
+
+# Card subtitle
++ label {
+  left = 8%
+  top = 33%+2
+  width = 36%
+  height = 40
+  align = "center"
+  font = "DejaVu Sans Bold 24"
+  color = "#8d2020"
+  text = "The People's Operating System"
+}
+
+# Divider with star
++ image {
+  left = 13%
+  top = 37%+7
+  width = 26%
+  height = 14
+  file = "divider.png"
+}
+
+# Mascot
++ image {
+  left = 33%+15
+  top = 48%+5
+  width = 8%+10
+  height = 20%+4
+  file = "mascot.png"
+}
+
+# Real boot menu: entries come from grub.cfg, highlight moves with selection
 + boot_menu {
-  left = 10%+10
-  top = 43%
-  width = 30%
-  height = 28%
-  item_font = "DejaVu Sans Regular 16"
+  left = 10%+9
+  top = 42%+6
+  width = 22%
+  height = 26%
+  item_font = "DejaVu Sans Regular 23"
   item_color = "#33261a"
   selected_item_color = "#ffffff"
-  item_height = 36
-  item_spacing = 8
+  item_height = 40
+  item_spacing = 34
+  item_padding = 0
+  icon_width = 0
+  icon_height = 0
+  item_icon_space = 0
+  scrollbar = false
+  scrollbar_left_pad = 0
   selected_item_pixmap_style = "select_*.png"
+}
+
+# Real card background (drawn underneath the menu, labels and mascot)
++ image {
+  left = 8%
+  top = 24%+3
+  width = 36%
+  height = 49%
+  file = "panel.png"
 }
 
 + progress_bar {
