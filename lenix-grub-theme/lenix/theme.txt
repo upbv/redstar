@@ -1,4 +1,9 @@
 # Lenix GRUB theme
+#
+# Layout is pixel-positioned for 2560x1600 (the native GOP mode GRUB uses on
+# this machine: GRUB_GFXMODE=1920x1080 is not offered by the firmware and
+# "auto" falls back to 2560x1600).
+#
 # Note: GRUB paints components in reverse declaration order, so the card
 # background (panel.png) is declared after the elements it sits behind.
 
@@ -15,57 +20,57 @@ terminal-border: "0"
 
 # Card title
 + label {
-  left = 8%
-  top = 25%+8
-  width = 36%
-  height = 80
+  left = 205
+  top = 431
+  width = 922
+  height = 108
   align = "center"
-  font = "DejaVu Sans Bold 50"
+  font = "DejaVu Sans Bold 67"
   color = "#161616"
   text = "Lenix ★"
 }
 
 # Card subtitle
 + label {
-  left = 8%
-  top = 33%+2
-  width = 36%
-  height = 40
+  left = 205
+  top = 538
+  width = 922
+  height = 54
   align = "center"
-  font = "DejaVu Sans Bold 24"
+  font = "DejaVu Sans Bold 32"
   color = "#8d2020"
   text = "The People's Operating System"
 }
 
 # Divider with star
 + image {
-  left = 13%
-  top = 37%+7
-  width = 26%
-  height = 14
+  left = 333
+  top = 603
+  width = 666
+  height = 19
   file = "divider.png"
 }
 
 # Mascot
 + image {
-  left = 33%+15
-  top = 48%+5
-  width = 8%+10
-  height = 20%+4
+  left = 865
+  top = 758
+  width = 218
+  height = 294
   file = "mascot.png"
 }
 
 # Real boot menu: entries come from grub.cfg, highlight moves with selection
 + boot_menu {
-  left = 10%+9
-  top = 42%+6
-  width = 22%
-  height = 26%
-  item_font = "DejaVu Sans Regular 23"
+  left = 268
+  top = 673
+  width = 563
+  height = 374
+  item_font = "DejaVu Sans Regular 30"
   item_color = "#33261a"
   selected_item_color = "#ffffff"
-  item_height = 40
-  item_spacing = 34
+  item_height = 53
+  item_spacing = 45
   item_padding = 0
   icon_width = 0
   icon_height = 0
@@ -77,23 +82,23 @@ terminal-border: "0"
 
 # Real card background (drawn underneath the menu, labels and mascot)
 + image {
-  left = 8%
-  top = 24%+3
-  width = 36%
-  height = 49%
+  left = 205
+  top = 410
+  width = 922
+  height = 705
   file = "panel.png"
 }
 
 + progress_bar {
   id = "__timeout__"
-  left = 10%+10
-  top = 90%
-  width = 30%
-  height = 16
+  left = 268
+  top = 1440
+  width = 768
+  height = 21
   fg_color = "#9c2222"
   bg_color = "#4a1512"
   border_color = "#efe3c8"
   text_color = "#efe3c8"
-  font = "DejaVu Sans Regular 12"
+  font = "DejaVu Sans Regular 16"
   text = "Booting in %d seconds"
 }

@@ -15,17 +15,22 @@
 - `+ label`：标题 “Lenix ★” 和副标题，使用真实 pf2 字体渲染；
 - `divider.png`、`mascot.png`：分割线 / 企鹅装饰；
 - `+ boot_menu`：真实启动菜单，条目来自 `grub.cfg`；
-- `select_*.png`：9-slice 圆角选中框（左右 20px、上下 8px 边距，圆角半径 7px），随上下键移动。
-  卡片宽度 36%，菜单列宽 22%，可以完整显示 “Advanced options for Arch Linux” 这类较长条目；
-  同时最多显示 4 行，超过 4 项时菜单自动滚动（未绘制滚动条）。
+- `select_*.png`：9-slice 圆角选中框，随上下键移动。最多显示 4 行，超过 4 项时自动滚动（未绘制滚动条）。
+
+### 分辨率
+
+主题按 **2560×1600** 像素坐标设计（这台机器 UEFI GOP 不支持 1920×1080，
+`GRUB_GFXMODE=1920x1080,auto` 实际会落到原生 2560×1600，内核 framebuffer
+也是 2560×1600）。GRUB 的字体大小、`item_height` 等不支持百分比，所以布局按该分辨率
+定尺寸；如果以后换了分辨率，需要按比例重新生成字体和图片尺寸。
 
 字体（`grub-mkfont` 生成的 pf2，内部完整名与 `theme.txt` 中一致）：
 
-- `DejaVuSans-Bold-50.pf2` → `DejaVu Sans Bold 50`（标题）
-- `DejaVuSans-Bold-24.pf2` → `DejaVu Sans Bold 24`（副标题）
-- `DejaVuSans-23.pf2` → `DejaVu Sans Regular 23`（菜单项）
-- `DejaVuSans-12.pf2` → `DejaVu Sans Regular 12`（倒计时进度条）
-- `DejaVuSansMono-14.pf2` → `DejaVu Sans Mono Regular 14`（终端）
+- `DejaVuSans-Bold-67.pf2` → `DejaVu Sans Bold 67`（标题）
+- `DejaVuSans-Bold-32.pf2` → `DejaVu Sans Bold 32`（副标题）
+- `DejaVuSans-30.pf2` → `DejaVu Sans Regular 30`（菜单项）
+- `DejaVuSans-16.pf2` → `DejaVu Sans Regular 16`（倒计时进度条）
+- `DejaVuSans-12.pf2`、`DejaVuSansMono-14.pf2`（备用 / 终端）
 
 > `grub-mkconfig` 会自动 `loadfont` 主题目录下的所有 `*.pf2`，无需在 `theme.txt` 中额外声明。
 > GRUB 的组件按 `theme.txt` **声明顺序的逆序**绘制，所以 `panel.png` 写在最后作为底层背景。
@@ -33,10 +38,11 @@
 ## 安装
 
 ```sh
-sudo mkdir -p /boot/grub/themes
 sudo rm -rf /boot/grub/themes/lenix
-sudo cp -r lenix /boot/grub/themes/
+sudo cp -r /home/puppy/Projects/github/redstar/lenix-grub-theme/lenix /boot/grub/themes/
 # /etc/default/grub 中设置：
 # GRUB_THEME="/boot/grub/themes/lenix/theme.txt"
 sudo grub-mkconfig -o /boot/grub/grub.cfg
 ```
+
+`grub-mkconfig` 输出中应出现 `Found theme: /boot/grub/themes/lenix/theme.txt`。
