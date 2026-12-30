@@ -1,0 +1,35 @@
+desktop-image: "background.png"
+desktop-color: "#4a1512"
+terminal-font: "DejaVu Sans Mono Regular 14"
+terminal-left: "15%"
+terminal-top: "20%"
+terminal-width: "70%"
+terminal-height: "60%"
+terminal-border: "0"
+
++ boot_menu {
+  left = 10%+10
+  top = 43%
+  width = 30%
+  height = 28%
+  item_font = "DejaVu Sans Regular 16"
+  item_color = "#33261a"
+  selected_item_color = "#ffffff"
+  item_height = 36
+  item_spacing = 8
+  selected_item_pixmap_style = "select_*.png"
+}
+
++ progress_bar {
+  id = "__timeout__"
+  left = 10%+10
+  top = 90%
+  width = 30%
+  height = 16
+  fg_color = "#9c2222"
+  bg_color = "#4a1512"
+  border_color = "#efe3c8"
+  text_color = "#efe3c8"
+  font = "DejaVu Sans Regular 12"
+  text = "Booting in %d seconds"
+}
