@@ -12,7 +12,10 @@ Rectangle {
     // measured from panel.png), so nothing is drawn twice.
     Rectangle {
         width: 706; height: 962
-        scale: Math.min(parent.width / 1920, parent.height / 1080)
+        // 0.75 scales the whole panel down proportionally; the base term
+        // keeps it matching the 1920x1080 design on other resolutions.
+        // On 2560x1600 this lands at exactly 1.0, so panel.png is drawn 1:1.
+        scale: 0.75 * Math.min(parent.width / 1920, parent.height / 1080)
         transformOrigin: Item.Left
         x: parent.width * 0.08
         anchors.verticalCenter: parent.verticalCenter

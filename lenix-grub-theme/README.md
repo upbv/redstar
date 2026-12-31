@@ -25,20 +25,26 @@ GRUB 主题**不能在运行时缩放字体**：字体名对应的 pf2 是固定
 反过来也一样）。
 
 因此这里提供 `build.py`，以 2560×1600 为母版，按目标分辨率等比重新生成字体、
-卡片、选中框、分割线和企鹅，并写好 `theme.txt`：
+卡片、选中框、分割线、企鹅和背景图，并写好 `theme.txt`：
 
 ```sh
 cd /home/puppy/Projects/github/redstar/lenix-grub-theme
-python3 build.py --resolution auto     # 读取 /sys/class/graphics/fb0/virtual_size
+python3 build.py --resolution auto     # 读取 /etc/default/grub 中的 GRUB_GFXMODE
 # 或手动指定：python3 build.py --resolution 1920x1080
 ```
 
-- `--auto` 读取当前内核 framebuffer 尺寸（即上次 GRUB 实际使用的模式，
-  本机是 2560×1600；`GRUB_GFXMODE=1920x1080,auto` 因固件不支持 1920×1080
-  会回落到原生的 2560×1600）。
+- `--auto` 优先读取 `/etc/default/grub` 里 `GRUB_GFXMODE` 的第一个 `WxH`
+  （本机是 `1920x1080`），因为这才是 GRUB 渲染主题时实际使用的模式。
+  只有在读不到 `GRUB_GFXMODE` 时才回退到 `/sys/class/graphics/fb0/virtual_size`；
+  注意启动进入桌面后 `fb0` 由显卡驱动重新设置（本机 nvidia 是 2560×1600），
+  并不代表 GRUB 的分辨率（内核日志 `Console: switching to ... 240x67`
+  对应 GRUB 交接的 1920×1080）。
 - 如果显示的分辨率和预期不符，可在 GRUB 菜单按 `c` 输入 `videoinfo`，带 `*` 的
   当前模式就是实际分辨率，再用 `--resolution WxH` 生成。
-- 仓库里的 `lenix/` 是已生成好的 2560×1600 版本。
+- 仓库里的 `lenix/` 是已生成好的 1920×1080 版本，`perview.png` 是实际 GRUB
+  在该分辨率下的渲染效果。
+- 背景图会按目标分辨率重新排版：保持原始 16:9 画面完整且不变形（aspect-fit），
+  分辨率比例不同时用同图模糊暗化填充留白，不再拉伸或裁切。
 - `src/` 存放母版素材：清理过的 `background.png` 和原始高分辨率 `mascot.png`。
 - 依赖：`python3` + `Pillow` + `grub-mkfont`（以及 DejaVu 字体）。
 

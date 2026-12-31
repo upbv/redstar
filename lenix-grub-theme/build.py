@@ -7,7 +7,7 @@ at one resolution.  This script regenerates fonts, card background, selection
 slices, divider, mascot size and theme.txt from the 2560x1600 master layout.
 
 Usage:
-    python3 build.py --resolution auto       # read /sys/class/graphics/fb0/virtual_size
+    python3 build.py --resolution auto       # read GRUB_GFXMODE from /etc/default/grub
     python3 build.py --resolution 1920x1080
     python3 build.py --resolution 2560x1600 --out lenix
 """
@@ -15,11 +15,11 @@ Usage:
 import argparse
 import math
 import os
-import shutil
+import re
 import subprocess
 import sys
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC_BG = os.path.join(HERE, 'src', 'background.png')
@@ -107,6 +107,36 @@ def read_pf2_name(path):
     raise RuntimeError(f'no NAME section in {path}')
 
 
+def render_background(path, width, height):
+    """Render the wallpaper at exactly the screen size.
+
+    Keep the whole artwork visible and undistorted (aspect-fit).  When the
+    screen aspect differs from the 16:9 source, fill the remaining area with a
+    blurred, darkened cover-crop of the same image instead of stretching or
+    cropping the picture.  At 1920x1080 the aspect matches and the image fills
+    the screen edge to edge.
+    """
+    bg = Image.open(SRC_BG).convert('RGB')
+    fit_scale = min(width / bg.width, height / bg.height)
+    fw, fh = max(1, rnd(bg.width * fit_scale)), max(1, rnd(bg.height * fit_scale))
+    if (fw, fh) == (width, height):
+        bg.resize((width, height), Image.LANCZOS).save(path, optimize=True)
+        return
+
+    cover_scale = max(width / bg.width, height / bg.height)
+    cover = bg.resize((max(1, rnd(bg.width * cover_scale)),
+                       max(1, rnd(bg.height * cover_scale))), Image.LANCZOS)
+    cx = (cover.width - width) // 2
+    cy = (cover.height - height) // 2
+    canvas = cover.crop((cx, cy, cx + width, cy + height))
+    canvas = canvas.filter(
+        ImageFilter.GaussianBlur(max(4, round(min(width, height) / 80))))
+    canvas = Image.eval(canvas, lambda v: int(v * 0.55))
+    fitted = bg.resize((fw, fh), Image.LANCZOS)
+    canvas.paste(fitted, ((width - fw) // 2, (height - fh) // 2))
+    canvas.save(path, optimize=True)
+
+
 def render_panel(path, w, h, s):
     ss = 4
     brown = max(1, rnd(5 * s))
@@ -184,14 +214,39 @@ def render_select_slices(out_dir, lr, tb, radius):
         im.save(os.path.join(out_dir, f'select_{name}.png'))
 
 
+def detect_grub_gfxmode():
+    """Return the first WxH entry of GRUB_GFXMODE in /etc/default/grub."""
+    try:
+        with open('/etc/default/grub', encoding='utf-8') as f:
+            for line in f:
+                line = line.strip()
+                if not line.startswith('GRUB_GFXMODE='):
+                    continue
+                value = line.split('=', 1)[1].strip().strip('"\'')
+                for entry in value.split(','):
+                    m = re.fullmatch(r'(\d+)x(\d+)', entry.strip().lower())
+                    if m:
+                        return int(m.group(1)), int(m.group(2))
+    except OSError:
+        pass
+    return None
+
+
 def parse_resolution(value):
     if value == 'auto':
+        # GRUB renders the theme at the mode chosen before Linux boots, which
+        # is GRUB_GFXMODE (e.g. 1920x1080).  /sys/class/graphics/fb0 reports
+        # the desktop driver's mode after boot (e.g. 2560x1600 on a hiDPI
+        # panel), so only use it as a fallback.
+        mode = detect_grub_gfxmode()
+        if mode:
+            return mode
         try:
             raw = open('/sys/class/graphics/fb0/virtual_size').read().strip()
             w, h = raw.split(',')
             return int(w), int(h)
         except Exception:
-            sys.exit('cannot read /sys/class/graphics/fb0/virtual_size; pass --resolution WxH')
+            sys.exit('cannot detect resolution; pass --resolution WxH')
     try:
         w, h = value.lower().split('x')
         return int(w), int(h)
@@ -243,7 +298,7 @@ def build(width, height, out_dir):
         font_names[role] = made[key][1]
 
     # images
-    shutil.copyfile(SRC_BG, os.path.join(out_dir, 'background.png'))
+    render_background(os.path.join(out_dir, 'background.png'), width, height)
     render_panel(os.path.join(out_dir, 'panel.png'), card_w, card_h, s)
 
     div_x, div_y, div_w, div_h = REL['divider']
